@@ -231,7 +231,7 @@ nav i {
   width: 35px;
   height: 35px;
   border-radius: 50%;
-  background: #f9eacf url('/mountains.png') 59% 27% / auto 138%;
+  background: #f9eacf var(--mountains, url('/mountains.png')) 59% 27% / auto 138%;
   box-shadow: inset 0 0 0 1px #0000000b;
 }
 .avatar:hover {
@@ -283,7 +283,7 @@ footer svg {
   z-index: -1;
 }
 .hero:before {
-  background: url('/mountains.png') right 48% / auto 113% no-repeat;
+  background: var(--mountains, url('/mountains.png')) right 48% / auto 113% no-repeat;
 }
 .hero:after {
   background: linear-gradient(90deg, #fff3df 0%, #fff3deed 23%, #fff3dec7 31%, #fff3de00 52%);

@@ -1,7 +1,7 @@
 import { createRoot } from 'react-dom/client'
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { Search, Settings, Menu, X, Sparkles } from 'lucide-react'
-import { Site, request, practice, type DialogState } from './context'
+import { Site, request, practice, asset, STATIC_MODE, type DialogState } from './context'
 import {
   daily,
   day,
@@ -200,7 +200,7 @@ function App({ bank, snapshot }: { bank: Bank; snapshot: Snapshot }) {
       <header>
         <div className="shell bar">
           <a className="brand" href="#/home">
-            <img src="/logo.svg" alt="" />
+            <img src={asset('logo.svg')} alt="" />
             ArchPrep
           </a>
           <nav className={menu ? 'shown' : ''}>
@@ -287,10 +287,11 @@ function App({ bank, snapshot }: { bank: Bank; snapshot: Snapshot }) {
     </Site.Provider>
   )
 }
+document.documentElement.style.setProperty('--mountains', `url("${asset('mountains.png')}")`)
 const root = createRoot(document.getElementById('root')!)
 root.render(
   <div className="splash">
-    <img src="/logo.svg" alt="" />
+    <img src={asset('logo.svg')} alt="" />
     ArchPrep
   </div>,
 )
@@ -299,7 +300,7 @@ Promise.all([request<Bank>('bank'), request<Snapshot>('state')])
   .catch(() =>
     root.render(
       <div className="empty">
-        题库加载失败，请确认本机服务运行中。
+        {STATIC_MODE ? '题库加载失败，请检查网络后重新加载。' : '题库加载失败，请确认本机服务运行中。'}
         <button className="primary" onClick={() => location.reload()}>
           重新加载
         </button>

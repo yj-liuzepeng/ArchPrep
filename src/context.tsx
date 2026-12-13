@@ -11,6 +11,10 @@ import { X, ChevronRight, ArrowLeft } from 'lucide-react'
 import Markdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Bank, Study, Config, Task, Question, Session, report } from './study'
+import { staticRequest } from './staticApi'
+
+export const STATIC_MODE = import.meta.env.VITE_STATIC === '1'
+export const asset = (p: string) => import.meta.env.BASE_URL + p.replace(/^\/+/, '')
 
 export type Analysis = {
   kind: 'hint' | 'explain' | 'report'
@@ -158,6 +162,7 @@ export function Article({ text }: { text: string }) {
   )
 }
 export async function request<T>(url: string, body?: unknown, method = 'POST'): Promise<T> {
+  if (STATIC_MODE) return staticRequest<T>(url, body, method)
   const r = await fetch(
     '/api/' + url,
     body === undefined

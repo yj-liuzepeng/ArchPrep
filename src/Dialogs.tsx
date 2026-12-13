@@ -4,6 +4,7 @@ import {
   Check,
   ChevronRight,
   Download,
+  Upload,
   History,
   Settings,
   ShieldCheck,
@@ -23,6 +24,8 @@ import {
   Modal,
   request,
   Article,
+  asset,
+  STATIC_MODE,
   type Analysis,
   type DialogState,
 } from './context'
@@ -256,7 +259,7 @@ const defaults: Record<string, Config> = {
   custom: { provider: 'custom', model: '', longModel: '', url: 'http://127.0.0.1:11434/v1' },
 }
 const names: Record<string, string> = {
-  local: '本地语义模型 · BGE',
+  local: STATIC_MODE ? '离线本地分析（浏览器）' : '本地语义模型 · BGE',
   openai: 'OpenAI',
   deepseek: 'DeepSeek',
   custom: '自定义兼容接口',
@@ -317,7 +320,9 @@ function SettingsDialog() {
               离线分析
             </h3>
             <p>
-              中文语义模型在本机匹配关联知识和作答要点，无需密钥。讲解摘自题库。需要生成式讲题或长文反馈时，可切换到模型接口。
+              {STATIC_MODE
+                ? '在浏览器本地离线匹配关联知识卡与参考要点，无需密钥。需要生成式讲题或长文反馈时，可切换到支持跨域的模型接口。'
+                : '中文语义模型在本机匹配关联知识和作答要点，无需密钥。讲解摘自题库。需要生成式讲题或长文反馈时，可切换到模型接口。'}
             </p>
           </div>
         ) : (
@@ -360,7 +365,9 @@ function SettingsDialog() {
               />
             </label>
             <p className="sub">
-              密钥只存入系统钥匙串。保存前会发送连接测试，分析前可预览发送内容。外部服务可能产生费用。
+              {STATIC_MODE
+                ? '密钥仅保存在当前浏览器本地，不上传至任何第三方服务器；接口需支持浏览器 CORS。外部服务可能产生费用。'
+                : '密钥只存入系统钥匙串。保存前会发送连接测试，分析前可预览发送内容。外部服务可能产生费用。'}
             </p>
             {c.provider === config.provider && c.url === config.url && (
               <button className="link bad" disabled={busy} onClick={() => save('remove')}>
@@ -557,7 +564,7 @@ function SearchDialog() {
   )
 }
 function Profile() {
-  const { state, setState, open } = useSite()
+  const { state, setState, open, toast } = useSite()
   const [name, set] = useState(state.name)
   function backup() {
     const href = URL.createObjectURL(
@@ -568,6 +575,21 @@ function Profile() {
     a.download = 'ArchPrep-' + day() + '.json'
     a.click()
     setTimeout(() => URL.revokeObjectURL(href), 1000)
+  }
+  function restore(file: File | undefined) {
+    if (!file) return
+    file
+      .text()
+      .then((raw) => {
+        const parsed = JSON.parse(raw)
+        if (!Array.isArray(parsed?.history) || !Array.isArray(parsed?.sessions) || !parsed?.plan) {
+          throw new Error('格式不匹配')
+        }
+        setState(parsed)
+        open(null)
+        toast('已恢复学习备份')
+      })
+      .catch(() => toast('备份文件格式无效，请选择 ArchPrep 导出的 JSON 文件'))
   }
   return (
     <Modal title="个人中心">
@@ -602,7 +624,25 @@ function Profile() {
         导出学习备份
         <ChevronRight />
       </button>
-      <p className="sub">进度保存在本机。备份包含作答、计划、收藏、个人项目与笔记，不包含服务密钥。</p>
+      <label className="listrow full" style={{ cursor: 'pointer' }}>
+        <Upload />
+        导入学习备份
+        <ChevronRight />
+        <input
+          type="file"
+          accept=".json,application/json"
+          style={{ display: 'none' }}
+          onChange={(e) => {
+            restore(e.target.files?.[0])
+            e.target.value = ''
+          }}
+        />
+      </label>
+      <p className="sub">
+        {STATIC_MODE
+          ? '进度保存在当前浏览器本地，换设备时可通过导入/导出备份迁移。备份不包含服务密钥。'
+          : '进度保存在本机。备份包含作答、计划、收藏、个人项目与笔记，不包含服务密钥。'}
+      </p>
     </Modal>
   )
 }
@@ -616,7 +656,7 @@ export function Dialogs({ d }: { d: DialogState }) {
   if (d.kind === 'image')
     return (
       <Modal title="查看题图" wide>
-        <img className="zoom" src={'/' + d.url} alt="题图" />
+        <img className="zoom" src={asset(d.url)} alt="题图" />
       </Modal>
     )
   if (d.kind === 'card') {

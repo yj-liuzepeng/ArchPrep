@@ -12,7 +12,7 @@ import {
   Timer,
   BookMarked,
 } from 'lucide-react'
-import { useSite, browse, Heading, Panel, practice } from './context'
+import { useSite, browse, Heading, Panel, practice, asset } from './context'
 import { type Question, subjects, sourceNames, format, unique, titleFor } from './study'
 
 export function SearchBox({
@@ -629,7 +629,7 @@ export function Library() {
             items={files.filter((f) => f.toLowerCase().includes(term))}
             key={text}
             row={(f) => (
-              <a className="listrow" key={f} href={'/output/pdf/' + f} target="_blank" rel="noreferrer">
+              <a className="listrow" key={f} href={asset('output/pdf/' + f)} target="_blank" rel="noreferrer">
                 <FileText />
                 <div>{f}</div>
                 <ChevronRight />

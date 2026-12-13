@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "node server/index.mjs --dev",
     "build": "tsc --noEmit && vite build",
+    "build:pages": "node tools/build_static.mjs",
     "start": "node server/index.mjs",
     "test": "node --experimental-strip-types --test tests/*.test.mjs"
   },

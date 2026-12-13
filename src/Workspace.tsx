@@ -14,7 +14,7 @@ import {
   TriangleAlert,
   History,
 } from 'lucide-react'
-import { useSite, Article, Back, go, Panel } from './context'
+import { useSite, Article, Back, go, Panel, asset } from './context'
 import { type Question, type Session, record, percent, isScored, settle } from './study'
 import { Label } from './Library'
 
@@ -22,7 +22,7 @@ function QuestionText({ text }: { text: string }) {
   return /^### |\*\*|^\|.*\||^```/m.test(text) ? <Article text={text} /> : <div className="pre">{text}</div>
 }
 function Reference({ q, answer }: { q: Question; answer: string }) {
-  const { open } = useSite()
+  const { open, files } = useSite()
   const correct = answer === q.answer
   return (
     <div className="reference">
@@ -62,17 +62,24 @@ function Reference({ q, answer }: { q: Question; answer: string }) {
             <BookOpen size={15} /> K{q.card} · 关联知识
           </button>
         )}
-        {q.refs.map((r) => (
-          <a
-            className="link"
-            key={r.file + r.page}
-            href={'/' + r.file + '#page=' + r.page}
-            target="_blank"
-            rel="noreferrer"
-          >
-            {r.file.split('/').pop()?.split('-试卷')[0].replace('.pdf', '')} p.{r.page}
-          </a>
-        ))}
+        {q.refs.map((r) => {
+          const label = `${r.file.split('/').pop()?.split('-试卷')[0].replace('.pdf', '')} p.${r.page}`
+          return files.length ? (
+            <a
+              className="link"
+              key={r.file + r.page}
+              href={asset(r.file) + '#page=' + r.page}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {label}
+            </a>
+          ) : (
+            <span className="sub" key={r.file + r.page}>
+              {label}
+            </span>
+          )
+        })}
       </div>
       <p className="sub">来源 · {q.source}</p>
     </div>
@@ -407,7 +414,7 @@ export function Workspace({ session: s }: { session: Session }) {
             ))}
             {q.images.map((url, i) => (
               <button className="image-wrap" key={i} onClick={() => open({ kind: 'image', url })}>
-                <img src={'/' + url} alt={'本题配图 ' + (i + 1)} />
+                <img src={asset(url)} alt={'本题配图 ' + (i + 1)} />
               </button>
             ))}
             {q.answer ? (

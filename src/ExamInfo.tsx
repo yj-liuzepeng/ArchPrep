@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react'
-import { Heading, Panel, request, useSite } from './context'
+import { Heading, Panel, request, STATIC_MODE, useSite } from './context'
 import { difference } from './study'
 import { SearchBox, Tabs } from './Library'
 
@@ -150,7 +150,13 @@ export function ExamInfo() {
       const res = await request<ExamInfoPayload>('exam-info/refresh', {})
       setData(res)
       setError('')
-      toast(res.source === 'live' ? '已同步官网最新报考资讯' : '官网暂不可达，已保留本地缓存')
+      toast(
+        STATIC_MODE
+          ? '已拉取站点最新同步的官网快照（每日自动更新）'
+          : res.source === 'live'
+            ? '已同步官网最新报考资讯'
+            : '官网暂不可达，已保留本地缓存',
+      )
     } catch (err) {
       toast((err as Error).message || '刷新失败，请检查网络')
     } finally {
@@ -219,10 +225,12 @@ export function ExamInfo() {
   }
 
   const syncDesc = !data
-    ? '正在连接中国计算机技术职业资格网（ruankao.org.cn）获取最新报名与考务信息...'
-    : data.source === 'offline'
-      ? `离线基线快照（${formatDateTime(data.fetchedAt)}） · 联网后可点击刷新同步官网动态`
-      : `来源：中国计算机技术职业资格网（ruankao.org.cn） · ${data.source === 'live' ? '实时同步' : '本机缓存'}于 ${formatDateTime(data.fetchedAt)}`
+    ? '正在加载中国计算机技术职业资格网（ruankao.org.cn）最新报名与考务信息...'
+    : STATIC_MODE
+      ? `来源：中国计算机技术职业资格网（ruankao.org.cn） · 每日自动同步 · 更新于 ${formatDateTime(data.fetchedAt)}`
+      : data.source === 'offline'
+        ? `离线基线快照（${formatDateTime(data.fetchedAt)}） · 联网后可点击刷新同步官网动态`
+        : `来源：中国计算机技术职业资格网（ruankao.org.cn） · ${data.source === 'live' ? '实时同步' : '本机缓存'}于 ${formatDateTime(data.fetchedAt)}`
 
   return (
     <div className="exam-info">
