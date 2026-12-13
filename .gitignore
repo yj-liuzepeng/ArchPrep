@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.local/
+.env*
+.playwright-cli/
+output/playwright/
+output/pdf/
+output/audit/
+tmp/
+.DS_Store
+__pycache__/
+*.pyc
+.venv/

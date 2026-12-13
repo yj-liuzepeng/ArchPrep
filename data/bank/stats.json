@@ -1,0 +1,53 @@
+{
+  "questions": 2277,
+  "real_and_recall_questions": 1689,
+  "mock_questions": 588,
+  "by_source_type": {
+    "paper_web_ocr": 1348,
+    "pdf_supplement": 76,
+    "open_exam_recall": 265,
+    "open_mock": 588
+  },
+  "paper_questions": 1348,
+  "pdf_supplements": 76,
+  "open_exam_recalls_added": 265,
+  "open_mocks_added": 588,
+  "backfilled_subjective_explanations": 9,
+  "subjects": {
+    "综合知识": 2033,
+    "案例分析": 137,
+    "论文": 107
+  },
+  "real_subjects": {
+    "综合知识": 1508,
+    "案例分析": 102,
+    "论文": 79
+  },
+  "objective_with_answer": 2033,
+  "objective_total": 2033,
+  "subjective_with_explanation": 243,
+  "subjective_total": 244,
+  "explanations": 2248,
+  "with_crops": 165,
+  "flags": {
+    "选项由PDF补全": 1,
+    "题干由PDF补全": 1,
+    "选项待核对": 14,
+    "回忆版内容较简略": 1,
+    "回忆版方向重构": 6
+  },
+  "status": {
+    "ocr_consistent": 1212,
+    "subjective_ocr": 134,
+    "needs_review": 23,
+    "pdf_supplement": 62,
+    "open_recall": 258,
+    "open_mock": 588
+  },
+  "passages": 3071,
+  "unmapped_passages": 52,
+  "unmapped_paper_passages": 0,
+  "pages": 2214,
+  "files": 104,
+  "distinct": 2267
+}
