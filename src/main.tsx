@@ -18,6 +18,7 @@ import { Home } from './Home'
 import { Library, QuestionBank, Review, Mocks } from './Library'
 import { PlanPage, Dialogs } from './Dialogs'
 import { Workspace } from './Workspace'
+import { ExamInfo } from './ExamInfo'
 import './style.css'
 
 type Snapshot = { state?: Study; config: Config; version: number }
@@ -28,6 +29,7 @@ const links = [
   ['review', '错题本'],
   ['plan', '学习计划'],
   ['library', '知识库'],
+  ['info', '报考资讯'],
 ]
 
 function usePersistence(state: Study, initialVersion: number) {
@@ -257,6 +259,8 @@ function App({ bank, snapshot }: { bank: Bank; snapshot: Snapshot }) {
           <PlanPage />
         ) : page === 'library' ? (
           <Library />
+        ) : page === 'info' ? (
+          <ExamInfo />
         ) : (
           <Home />
         )}

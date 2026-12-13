@@ -67,6 +67,8 @@ export type Study = {
   notes: Record<string, string>
   material: string
   name: string
+  region?: string
+  examChecks?: string[]
 }
 export type Config = { provider: string; model?: string; longModel?: string; url?: string }
 export const day = (when: Date | number = new Date()) => {

@@ -5,6 +5,7 @@ import { mkdirSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { cards, files, questions } from './bank.mjs'
 import { aiService } from './ai.mjs'
+import { examInfoService } from './exam-info.mjs'
 
 const port = Number(process.env.PORT || 4317)
 const dev = process.argv.includes('--dev')
@@ -13,6 +14,7 @@ mkdirSync('.local', { recursive: true })
 const db = new DatabaseSync(process.env.ARCHPREP_DB || '.local/study.sqlite')
 db.exec('CREATE TABLE IF NOT EXISTS kv(key TEXT PRIMARY KEY,value TEXT NOT NULL)')
 const ai = aiService(db)
+const examInfo = examInfoService(db)
 const read = db.prepare("SELECT value FROM kv WHERE key='study'")
 const save = db.prepare("INSERT OR REPLACE INTO kv VALUES ('study',?)")
 const snapshot = () => JSON.parse(read.get()?.value || '{"version":0}')
@@ -83,6 +85,20 @@ app.post('/api/analyze', async (req, res) => {
     res
       .status(400)
       .json({ error: /[\u4e00-\u9fa5]/.test(err.message) ? err.message : '分析暂时不可用，请稍后重试。' })
+  }
+})
+app.get('/api/exam-info', async (_req, res) => {
+  try {
+    res.json(await examInfo.get())
+  } catch {
+    res.status(500).json({ error: '报考资讯加载失败，请稍后重试。' })
+  }
+})
+app.post('/api/exam-info/refresh', async (_req, res) => {
+  try {
+    res.json(await examInfo.get({ force: true }))
+  } catch {
+    res.status(500).json({ error: '官网资讯刷新失败，请稍后重试。' })
   }
 })
 app.use('/api', (_req, res) => res.sendStatus(404))

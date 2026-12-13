@@ -156,6 +156,10 @@ export function PlanPage() {
           ' 分钟'
         }
       >
+        <button className="outline" onClick={() => go('info')}>
+          报考资讯
+          <ArrowUpRight size={15} />
+        </button>
         <button className="primary" onClick={() => open({ kind: 'plan' })}>
           <SlidersHorizontal />
           调整计划
