@@ -30,17 +30,16 @@
   "explanations": 2248,
   "with_crops": 165,
   "flags": {
-    "选项由PDF补全": 1,
-    "题干由PDF补全": 1,
-    "选项待核对": 14,
+    "选项待核对": 3,
     "回忆版内容较简略": 1,
-    "回忆版方向重构": 6
+    "回忆版方向重构": 6,
+    "部分小问解析待补": 3
   },
   "status": {
-    "ocr_consistent": 1212,
+    "ocr_consistent": 1211,
     "subjective_ocr": 134,
-    "needs_review": 23,
-    "pdf_supplement": 62,
+    "needs_review": 10,
+    "pdf_supplement": 76,
     "open_recall": 258,
     "open_mock": 588
   },
@@ -49,5 +48,5 @@
   "unmapped_paper_passages": 0,
   "pages": 2214,
   "files": 104,
-  "distinct": 2267
+  "distinct": 2271
 }

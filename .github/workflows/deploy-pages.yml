@@ -34,7 +34,7 @@ jobs:
         run: npm ci
 
       - name: Run offline unit tests
-        run: node --experimental-strip-types --test tests/exam-info.test.mjs tests/syllabus.test.mjs
+        run: node --experimental-strip-types --test tests/exam-info.test.mjs tests/syllabus.test.mjs tests/bank-quality.test.mjs
 
       - name: Build static site and sync official exam info
         env:
