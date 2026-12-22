@@ -1,0 +1,568 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ArchPrep · 考试内容交互原型</title>
+<style>
+:root{
+ --ink:var(--foreground,#1b352d);--sub:color-mix(in srgb,var(--muted-foreground,#576c63) 80%,var(--ink));--line:var(--border,#dce6df);
+ --green:color-mix(in srgb,var(--success,#147454) 78%,var(--ink));--wash:color-mix(in srgb,var(--green) 9%,transparent);
+ --faint:color-mix(in srgb,var(--green) 4%,transparent);--paper:var(--card,#fff);--r:var(--radius,14px);
+ --amber:color-mix(in srgb,var(--warning,#aa6620) 78%,var(--ink));--blue:color-mix(in srgb,var(--info,#266da1) 78%,var(--ink))
+}
+*{box-sizing:border-box}body{font:14px/1.6 var(--font-sans,-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif);color:var(--ink);margin:0 auto;max-width:950px}
+button,select{color:inherit;font:inherit;cursor:pointer;background:transparent;border:0;padding:0}
+button:focus-visible,summary:focus-visible,select:focus-visible{outline:2px solid var(--ring,var(--green));outline-offset:2px}
+button,a,summary{touch-action:manipulation}button:hover,summary:hover,a{color:var(--green)}
+h1,h2,p{margin:0}b,h2,strong{font-weight:650}small,.hint,footer{color:var(--sub);font-size:12px}
+.heading,.modes,.flow,.between,.meta,.next,.link{display:flex;align-items:center}
+.heading,.between{justify-content:space-between;gap:8px}
+.heading{padding:4px 0 11px;margin-bottom:12px;border-bottom:1px solid var(--line)}
+h1{display:flex;align-items:center;gap:8px;font-size:18px;line-height:1.3;letter-spacing:.3px}
+#info{font-size:12px;color:var(--sub);font-family:serif;font-weight:500;border:1px solid var(--line);border-radius:50%;width:17px;height:17px}
+.modes,.switch{gap:4px}.modes button,.switch button{padding:6px 11px;border-radius:calc(var(--r) * .75);font-size:13px;color:var(--sub)}
+button[aria-pressed=true]{background:var(--wash);color:var(--green);font-weight:650}
+.network{
+ --x:16%;--y:112px;--gap:34px;--pad:12px;
+ display:grid;grid-template-columns:repeat(5,var(--x));grid-template-rows:repeat(2,var(--y));
+ align-items:center;justify-content:space-between;row-gap:var(--gap);
+ isolation:isolate;position:relative;padding:var(--pad) 2px;min-width:0
+}
+.network:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-2;
+ background-image:radial-gradient(circle,color-mix(in srgb,var(--sub) 15%,transparent) .82px,transparent 1px);background-size:16px 16px;
+ mask-image:linear-gradient(90deg,transparent,black 10%,black 90%,transparent)}
+.connectors{width:100%;height:100%;position:absolute;inset:0;overflow:visible;pointer-events:none;z-index:-1}
+.edge{color:color-mix(in srgb,var(--green) 64%,var(--line))}
+.edge path{stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.7}
+.edge circle{fill:var(--paper);stroke:currentColor;stroke-width:1.6}
+.edge polygon{fill:currentColor}
+.edge.lit{color:var(--green)}
+.edge.lit path{stroke-width:2.3}
+.edge.dim{opacity:.26}
+.stop{--t:var(--green);height:var(--y);width:100%;border-radius:calc(var(--r) + 1px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;
+ background:color-mix(in srgb,var(--t) 4%,var(--paper));border:1px solid color-mix(in srgb,var(--t) 35%,var(--line));
+ line-height:1.35;box-shadow:0 2px 3px color-mix(in srgb,var(--ink) 4%,transparent);transition:box-shadow .15s,border-color .15s}
+.stop svg{height:34px;width:34px;color:var(--t);margin:1px 0 2px}
+.stop b{font-size:14px}.stop small{font-size:11.5px;white-space:nowrap}
+.stop .idx{position:absolute;top:8px;left:9px;font:600 11px/1.2 var(--font-mono,monospace);color:var(--t);letter-spacing:.2px}
+.n1{grid-area:1/1}.n2{grid-area:2/1}.n3{grid-area:1/2/3/3}
+.n4{grid-area:1/3}.n5{grid-area:2/3}.n6{grid-area:1/4/3/5}.n7{grid-area:1/5/3/6}
+.n1,.n2{--t:var(--blue)}
+.n3{background:color-mix(in srgb,var(--green) 76%,var(--ink));color:var(--background,#fff);border-color:transparent;
+ box-shadow:0 0 0 4px var(--wash)}
+.n3 svg,.n3 small,.n3 .idx,.n3:hover{color:inherit}
+button.n3:hover{color:var(--background,#fff)}
+.n7{--t:var(--amber)}
+.stop:is(:hover,:focus-visible,.near){border-color:var(--t);box-shadow:0 0 0 3px color-mix(in srgb,var(--t) 12%,transparent)}
+.stop:hover:not(.n3){color:var(--t)}
+.item:hover{background:var(--faint)}
+.parallel{display:flex;justify-content:center;align-items:center;gap:16px;padding:11px 0 4px;margin-top:11px;color:var(--sub);border-top:1px dashed var(--line);font-size:13px}
+.parallel b{display:flex;align-items:center;gap:7px;color:var(--green)}
+.parallel b span{font-size:21px;line-height:1}
+.parallel button:hover{text-decoration:underline;text-underline-offset:5px}
+.parallel i{height:3px;width:3px;background:var(--sub);border-radius:50%;opacity:.6}
+#sources{font-size:12px;color:var(--sub);padding-bottom:7px}
+.primary{background:color-mix(in srgb,var(--green) 82%,var(--ink));color:var(--background,#fff)}
+.back{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.back button{color:var(--green);font-size:13px}
+.panel{padding:16px;border:1px solid var(--line);border-radius:var(--r);background:var(--paper);min-width:0}
+.meta{color:var(--green);font-size:12px;font-weight:620;gap:6px;flex-wrap:wrap}.meta:before{content:"";display:inline-block;height:7px;width:7px;border-radius:50%;background:currentColor}
+h2{font-size:19px;margin:5px 0 7px;line-height:1.4}
+.topics{display:flex;align-items:center;gap:32px;margin-bottom:13px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.topic-title{flex:none;position:relative;font-weight:650;color:var(--green);font-size:14px}
+.topic-title small{color:inherit;font-family:var(--font-mono,monospace);margin-right:5px;font-weight:600}
+.topic-tree{min-width:0;flex:1;position:relative}
+.topic-tree:before{content:"";position:absolute;top:50%;left:-24px;width:12px;border-top:1px solid var(--branch)}
+.branch{display:flex;align-items:center;gap:9px;min-height:34px;padding:3px 0;position:relative}
+.branch:after,.branch:before{position:absolute;content:"";left:-13px;border-left:1px solid var(--branch);width:10px;pointer-events:none}
+.branch:before{height:50%;top:0;border-bottom:1px solid var(--branch)}
+.branch:after{height:50%;top:50%}
+.branch:first-child:before{border-left:0}
+.branch:last-child:after{display:none}
+.branch>small{flex:none;white-space:nowrap}
+.branch>small:after{content:"";display:inline-block;width:14px;border-top:1px solid var(--branch);vertical-align:middle;margin-left:9px}
+.branch:has([aria-pressed=true])>small{color:var(--green);font-weight:650}
+.topics{--branch:color-mix(in srgb,var(--green) 44%,var(--line))}
+@media(max-width:580px){
+ .topics{display:block;padding-bottom:9px;margin-bottom:10px}
+ .topic-tree{margin:5px 0 0 19px}
+ .topic-tree:before{display:none}
+ .branch:first-child:before{border-left:1px solid var(--branch)}
+ .branch>small:after{display:none}
+}
+.chips{display:flex;gap:5px;flex-wrap:wrap}.chips button{font-size:12px;padding:3px 8px;border-radius:7px;border:1px solid var(--line)}
+.chips button[aria-pressed=true]{border-color:transparent}.brief{font-size:13px;color:var(--sub);line-height:1.75}
+.flow{margin:11px 0 13px;gap:5px}.box{flex:1;align-self:stretch;display:flex;flex-direction:column;justify-content:center;text-align:center;background:var(--wash);border-radius:calc(var(--r) * .65);padding:11px 2px;text-wrap:balance;color:var(--green);font-size:13px;font-weight:650}
+.box small{display:block;font-size:11px;color:inherit;font-weight:450}.box:nth-child(3){color:var(--blue);background:color-mix(in srgb,currentColor 8%,transparent)}
+.box:last-child{color:var(--amber);background:color-mix(in srgb,currentColor 9%,transparent)}.arr{font-size:16px;color:var(--sub)}
+.kicker{font-size:13px;font-weight:640}.kicker small{font-weight:400;margin-left:6px}
+details{font-size:13px;border-top:1px solid var(--line)}.kicker+details{margin-top:6px}
+summary{cursor:pointer;list-style:none;display:flex;gap:10px;padding:8px 0;align-items:baseline}
+summary:after{content:"＋";color:var(--sub);margin-left:auto;align-self:center}
+details[open]>summary:after{content:"−"}summary::-webkit-details-marker{display:none}
+summary b{flex-shrink:0;color:var(--green)}details p{margin:0 0 10px;font-size:13px;color:var(--sub)}
+.next{margin-top:7px;padding-top:12px;border-top:1px solid var(--line);gap:8px;justify-content:space-between}
+.next button,.link{font-size:13px}.link{color:var(--green);gap:6px}.primary{font-weight:550;padding:7px 13px;border-radius:calc(var(--r)*.72)}.primary:hover{color:var(--background,#fff);filter:brightness(.93)}
+a{text-underline-offset:3px}
+.switch{display:flex;justify-content:space-between;margin:6px 0 12px;gap:5px}.switch button{flex:1;border:1px solid var(--line);padding:7px 2px}.switch small{display:block}
+.catalog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}.item{width:100%;border-bottom:1px solid var(--line);text-align:left;padding:9px 0;min-width:0}
+.item .between span{min-width:0;font-size:13px}.item b{margin-right:9px;color:var(--green);font-variant-numeric:tabular-nums}
+.item small{font-size:11px;flex-shrink:0}.item em{color:var(--sub);font-size:12px;font-style:normal;display:block;padding:3px 0 0 26px;line-height:1.6}
+.footline{margin:9px 0 0}.footline button{color:var(--green);text-decoration:underline}
+@media(max-width:690px){
+ .network{--y:68px;--gap:27px;--pad:5px;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(5,var(--y));column-gap:16px;max-width:480px;margin:auto}
+ .stop{width:100%;max-width:184px;justify-self:center;display:grid;grid-template-columns:34px auto;column-gap:9px;row-gap:2px;justify-content:center;align-content:center;text-align:left;padding:0 3px}
+ .stop svg{grid-row:span 2;margin:0;width:30px;height:30px}
+ .stop b{align-self:end;font-size:14px}.stop small{align-self:start;font-size:11.5px}
+ .stop .idx{position:static;grid-row:1;grid-column:2;align-self:center;font-size:10px}
+ .stop b{grid-row:1;grid-column:2;padding-left:21px}.stop small{grid-row:2;grid-column:2}
+ .n1{grid-area:1/1}.n2{grid-area:1/2}.n3{grid-area:2/1/3/3}
+ .n4{grid-area:3/1}.n5{grid-area:3/2}.n6{grid-area:4/1/5/3}.n7{grid-area:5/1/6/3}
+ .parallel{gap:9px;font-size:12px}.parallel b{gap:4px}
+ .heading{margin-bottom:6px}.modes button{font-size:12px;padding:6px 8px}h1{font-size:16px;gap:5px}
+ .catalog{display:block}.panel{padding:12px}.box{font-size:11.5px}.arr{font-size:13px}.flow{gap:2px}.chips button{font-size:12px;padding:3px 7px}.switch small{font-size:10.5px}.switch button{font-size:12px;padding:6px 0}
+ .next button{font-size:12px}summary{gap:6px}.hint{font-size:11.5px}
+}
+@media(max-width:420px){
+ .modes button{padding:5px 7px}.modes{gap:0}.wide{display:none}.parallel{gap:7px}
+ .network{column-gap:10px} .stop{column-gap:5px;grid-template-columns:28px auto}.stop b{font-size:13px}.stop svg{width:26px;height:26px}.parallel b span{display:none}
+}
+@media(max-width:340px){.parallel{gap:5px;flex-wrap:wrap}.stop{column-gap:4px;grid-template-columns:22px auto}.stop b{padding-left:17px}.stop small{font-size:11px}.stop svg{width:22px;height:22px}.heading{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.stop svg{transition:none}}
+</style></head>
+<body>
+<div class="heading"><h1>系统架构设计师<button id="info" aria-label="资料依据" title="资料依据" aria-expanded="false" aria-controls="sources">i</button></h1><div id="tabs" class="modes"></div></div>
+<div id="sources" hidden><p>范围参考 <a href="https://www.tup.com.cn/booksCenter/book_09190401.html" target="_blank" rel="noopener">考试大纲出版信息</a>、<a href="https://github.com/hongge-ai/ruankao-senior-architecture-designer/blob/main/content/00-%E7%B3%BB%E7%BB%9F%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E5%B8%88%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B2-%E6%B8%85%E6%B4%97%E7%89%88/INDEX.md" target="_blank" rel="noopener">2022 年审定版分科整理稿</a> 与 <a href="https://www.tup.tsinghua.edu.cn/bookscenter/bookcatalog?id=09190101" target="_blank" rel="noopener">第 2 版教程目录</a>。箭头是推荐学习路径，编号给出一种复习顺序。学习分组及训练目标为学习用概括，正式发布前须逐条对照大纲原件。三科示例来自站内原创题，不计入学习记录。</p></div>
+<main id="app"></main>
+<script>
+const items=[
+ [
+  "计算机系统",
+  "1",
+  "2",
+  "硬件与存储、操作系统与中间件、网络与协议、语言与多媒体、嵌入式、系统工程与性能",
+  "分解请求>测量耗时>定位瓶颈",
+  "想定位一次请求的性能瓶颈，先看什么？",
+  "先拆出网络、排队、执行与存储耗时，再按占比和资源利用率验证瓶颈。不要只看 CPU 利用率。"
+ ],
+ [
+  "信息系统",
+  "1",
+  "3",
+  "系统生命周期、业务处理、管理信息、决策支持、专家系统、办公自动化、ERP 与行业应用",
+  "记录订单>汇总报表>辅助决策",
+  "收银、月报和销售预测各侧重哪类系统？",
+  "收银侧重交易处理，月报侧重管理信息，预测和方案比较侧重决策支持。同一产品可以包含三类功能。"
+ ],
+ [
+  "信息安全基础",
+  "5",
+  "4",
+  "安全目标、信任与身份、访问控制、数据保护、密钥管理、数字签名、安全保障与评估",
+  "确认身份>判断权限>记录操作",
+  "用户登录成功，为什么还要检查订单归属？",
+  "登录只确认身份。读取订单时还要用当前用户、订单归属和操作类型检查访问权限。"
+ ],
+ [
+  "软件工程与项目管理",
+  "2",
+  "5",
+  "过程模型、需求工程、DFD 与 UML、设计模式、测试、净室与构件开发、进度与风险、配置与质量管理",
+  "澄清需求>建立模型>设计测试",
+  "用什么图表达角色目标和对象之间的消息先后？",
+  "用例图表达角色与系统功能的关系，顺序图表达参与者之间按时间发生的消息。"
+ ],
+ [
+  "数据库设计",
+  "2",
+  "6",
+  "关系代数、函数依赖与范式、ER 模型、SQL、索引、事务与并发、数据访问接口、NoSQL",
+  "识别实体>设计关系>选择索引",
+  "学生与课程是多对多，怎样转换成关系表？",
+  "增加选课表，引用学生和课程的主键。若允许跨学期重复选课，唯一性约束还需考虑学期或开课实例。"
+ ],
+ [
+  "架构风格与设计方法",
+  "3",
+  "7",
+  "构件与连接件、4+1 视图、ADL、基于架构的开发、风格与复用、特定领域架构",
+  "抽取约束>比较风格>记录决策",
+  "多段独立数据转换需要自由组合，先考虑什么风格？",
+  "可先比较管道与过滤器风格。每个过滤器独立转换数据，前后阶段约定输入输出格式，还要评估格式转换的代价。"
+ ],
+ [
+  "质量属性与架构评估",
+  "4",
+  "8",
+  "质量属性场景六要素、架构策略、效用树、敏感点与权衡点、风险识别、ATAM 评估",
+  "主检索超时>切换只读缓存>2 秒内返回",
+  "延长缓存有效期会带来什么取舍？",
+  "降级时更容易命中缓存，也更可能返回旧数据。评估时同时观察可用性和数据新鲜度。"
+ ],
+ [
+  "软件可靠性",
+  "4",
+  "9",
+  "故障与失效、可靠性模型、冗余与容错、可靠性管理、测试与评价",
+  "描述失效>配置冗余>验证恢复",
+  "两台服务器共用一个电源，还能直接按独立并联系统计算吗？",
+  "不能直接套用独立失效假设。电源属于共同故障点，应单独建模，并检查切换机制。"
+ ],
+ [
+  "架构演化与维护",
+  "4",
+  "10",
+  "演化动因与分类、演化过程、可持续演化、变更评估、迁移、维护与回退",
+  "分析影响>分步迁移>验证切换",
+  "旧接口要改名，怎样让旧客户端继续工作？",
+  "保留兼容接口，通过适配层转发，观察旧调用量与错误率。确认迁移完成并预留回退路径后再下线。"
+ ],
+ [
+  "新技术及其应用",
+  "6",
+  "11",
+  "信息物理系统、人工智能、机器人、边缘计算、数字孪生、云计算与大数据",
+  "端侧采集>边缘处理>云端汇总",
+  "工厂设备在断网时仍需快速告警，处理逻辑放在哪？",
+  "可在设备或现场边缘节点完成实时判断，网络恢复后再同步记录。另需考虑本地资源、故障与模型更新。"
+ ],
+ [
+  "标准化与知识产权",
+  "8",
+  "0",
+  "标准类别、制定机构与生命周期、软件文档规范、著作权与专利、许可范围",
+  "辨别对象>确认权属>核对许可",
+  "复用第三方软件，准备一份怎样的检查表？",
+  "列明组件及版本、来源、许可文本、使用及分发方式、需保留的声明和待核查义务。题目有条件时先逐项对应。"
+ ],
+ [
+  "应用数学与算法",
+  "8",
+  "0",
+  "概率统计、图论、组合分析、算法选择、运筹与网络计划、数学建模",
+  "明确目标>建立模型>检查结果",
+  "从一个点送到另一个点，与连通所有站点的最低总成本，模型一样吗？",
+  "前者可建成最短路径问题。后者在无向连通图且边成本固定等条件下可用最小生成树。"
+ ],
+ [
+  "专业英语",
+  "8",
+  "0",
+  "架构与工程术语、上下文推断、句间逻辑、技术短文阅读",
+  "找主干>看逻辑>核术语",
+  "如何区分 latency 与 throughput？",
+  "latency 关注一次操作的延迟，throughput 关注单位时间完成的工作量。结合题干中的时间或速率单位判断。"
+ ],
+ [
+  "系统规划与选型",
+  "1",
+  "0",
+  "可行性、成本与约束、现状分析、新旧方案比较、资源复用与实施风险",
+  "梳理现状>比较方案>论证可行",
+  "题目要求保留原有设备，方案比较要写什么？",
+  "列出现有设备能力、兼容条件、改造和维护成本，并说明选用方案及验证方法。"
+ ],
+ [
+  "信息系统架构",
+  "3",
+  "12",
+  "业务与技术目标、企业架构、架构开发方法 ADM、现状与目标架构、迁移路线",
+  "业务目标>架构差距>迁移计划",
+  "怎样把消除重复录入转成一项架构改进？",
+  "找出重复维护的数据和责任系统，明确主数据归属、共享接口、同步机制和迁移顺序。"
+ ],
+ [
+  "分层与物联网架构",
+  "3",
+  "13",
+  "表现层、中间层、数据访问层、数据规划、物联网分层与跨层依赖",
+  "界面接入>业务规则>数据访问",
+  "多端下单的库存校验应该放在哪一层？",
+  "业务规则集中在服务端业务层，数据层负责保证并发更新的正确性。界面校验只能辅助提示。"
+ ],
+ [
+  "云原生与微服务",
+  "6",
+  "14",
+  "服务边界、容器与编排、服务治理、弹性伸缩、持续交付与可观测性",
+  "监测负载>调整副本>验证效果",
+  "应用扩容后延迟仍很高，要补查哪些线索？",
+  "结合调用链、队列积压和数据库负载排查共享瓶颈，再判断继续扩容是否有效。"
+ ],
+ [
+  "面向服务架构",
+  "6",
+  "15",
+  "服务契约、松耦合、服务组合、集成协议、治理与 SOA 落地步骤",
+  "定义契约>组合服务>治理版本",
+  "旧系统接口差异很大，怎样减少调用方重复适配？",
+  "明确统一契约，用适配器转换格式及协议，约定版本兼容规则，并评估额外延迟和维护成本。"
+ ],
+ [
+  "嵌入式与实时系统",
+  "6",
+  "16",
+  "实时约束、资源预算、任务调度、软硬件分工、可靠性与实时架构设计",
+  "提取时限>安排任务>验证最坏值",
+  "平均响应时间很短，能证明硬实时任务达标吗？",
+  "不能。需要考虑最坏执行时间、阻塞与抢占，并验证在给定调度条件下是否满足截止期。"
+ ],
+ [
+  "通信系统架构",
+  "6",
+  "17",
+  "通信网络结构、组网与链路规划、容量、网络可靠性、隔离与安全",
+  "估算流量>设计拓扑>验证切换",
+  "两条专线为何可能同时中断？",
+  "排查是否共用管道、出口设备或供电，说明如何分离故障域，并给出切换验证方法。"
+ ],
+ [
+  "安全架构",
+  "5",
+  "18",
+  "安全模型、体系规划、WPDRRC、网络与数据库保护、风险分析和恢复验证",
+  "划分边界>设计控制>检查证据",
+  "多租户报表系统如何验证数据隔离？",
+  "明确租户身份来源，检查查询、缓存和导出环节的授权与隔离，并通过跨租户访问的拒绝记录验证。"
+ ],
+ [
+  "大数据架构",
+  "6",
+  "19",
+  "数据采集与存储、批处理和流处理、Lambda 与 Kappa、重算、时效与成本",
+  "采集事件>处理数据>提供查询",
+  "如何比较两种架构在历史数据重算上的差别？",
+  "Lambda 常以批处理层重算，另有实时路径。Kappa 主要通过重放事件复用流处理逻辑，需要足够的日志留存与处理能力。"
+ ],
+ [
+  "系统建模",
+  "2",
+  "20",
+  "问题抽象、结构化与面向对象建模、数据库建模、可靠性与评估模型",
+  "明确问题>选择模型>指导决策",
+  "如何避免写成图形符号介绍？",
+  "选一处模型揭示的实际矛盾，交代参与角色、修改前后的关系和对设计决策的影响。"
+ ],
+ [
+  "软件架构设计",
+  "3",
+  "20",
+  "风格选择、特定领域架构、属性驱动设计、实时系统、架构演化、评估与风险",
+  "项目约束>方案取舍>效果证据",
+  "一段架构决策至少要讲清什么？",
+  "写清本人职责、关键约束、被放弃的备选方案、决策原因、落地代价及真实验证结果。"
+ ],
+ [
+  "系统设计",
+  "6",
+  "20",
+  "系统总体设计、分布式与服务、大数据、交互、嵌入式、存储与数据库、网络环境、性能与安全、中间件和构件",
+  "划分边界>描述协作>回应题意",
+  "如何把总体设计写得具体？",
+  "沿一个真实业务请求说明模块责任、接口和数据流，再论证关键设计怎样回应题目要求。"
+ ],
+ [
+  "可靠性分析与设计",
+  "4",
+  "20",
+  "故障与可靠性模型、容错、备份恢复、可靠性预测与评估",
+  "定位故障>明确目标>验证恢复",
+  "写完主备部署后还缺什么？",
+  "说明故障检测、切换条件、数据恢复和演练结果，区分预期目标与实际观测，记录未解决的问题。"
+ ],
+ [
+  "安全与保密设计",
+  "5",
+  "20",
+  "访问控制、完整性、数据保护、通信安全、安全评估与认证",
+  "识别风险>落实控制>验证边界",
+  "怎样说明权限方案确实有效？",
+  "选真实角色与业务边界，说明授权、变更和撤销流程，并给出脱敏测试记录或审计结论。"
+ ]
+]
+const sections=[
+ ['系统基础','计算机 · 网络 · 信息系统',[0,1,13]],
+ ['工程与数据','需求 · 建模 · 数据库',[3,4,22]],
+ ['架构设计','风格 · 企业架构 · 分层',[5,14,15,23]],
+ ['质量与演化','评估 · 可靠性 · 维护',[6,7,8,25]],
+ ['安全设计','权限 · 防护 · 安全评估',[2,20,26]],
+ ['专项架构','云原生 · 服务 · 大数据',[9,16,17,18,19,21,24]],
+ ['三科实战','限时练习 · 分科复盘',[]],
+ ['全程穿插','标准 · 数学 · 专业英语',[10,11,12]]
+]
+const books=[
+ ['架构师的职责与能力',5],['计算机系统与性能',0],['业务与信息系统',1],['信息安全技术',2],['软件工程与管理',3],
+ ['数据库建模与设计',4],['软件架构方法',5],['质量属性与评估',6],['软件可靠性',7],['架构演化与维护',8],
+ ['新技术与应用',9],['信息系统架构',14],['分层设计',15],['云原生',16],['面向服务',17],
+ ['嵌入式系统',18],['通信系统',19],['安全架构',20],['大数据架构',21],['论文写作与审题',23]
+]
+const subjects=['综合知识','案例分析','论文写作']
+const short=['计算机系统','信息系统','安全基础','软件工程','数据库','架构方法','质量属性','可靠性','架构演化','新技术','标准与产权','应用数学','专业英语','系统规划','企业架构','分层设计','云原生','SOA','嵌入式','通信系统','安全架构','大数据','论文建模','架构论文','设计论文','可靠性论文','安全论文']
+const num=n=>String(n).padStart(2,'0')
+const sub=id=>id<13?0:id<22?1:2
+const step=n=>n===8?'全程穿插':'第 '+num(n)+' 步'
+let mode=0,stage=1,pick=0,subject=0,originView=0,lastKey=""
+const app=document.getElementById('app'),tabs=document.getElementById('tabs')
+function btn(action,txt,on,cls=''){
+ return '<button type="button" class="'+cls+'" data-go="'+action+'"'+(on==null?'':' aria-pressed="'+on+'"')+'>'+txt+'</button>'
+}
+function line(head,title,body){
+ return '<details><summary><b>'+head+'</b><span>'+title+'</span></summary><p>'+body+'</p></details>'
+}
+function diagram(cells,labels){
+ return '<div class="flow">'+cells.map((cell,i)=>'<div class="box">'+(labels?'<small>'+labels[i]+'</small>':'')+cell+'</div>').join('<span class="arr" aria-hidden="true">→</span>')+'</div>'
+}
+function practice(){
+ return line('综合','延长缓存有效期，权衡的是什么？',items[6][6])+
+ line('案例','哪些请求适合降级？如何验证？','只读且容许短时陈旧的请求可考虑缓存。设定数据时效上限并复核权限。模拟主服务超时，测量降级耗时与陈旧结果比例。')+
+ line('论文','用自己的项目写一段架构取舍。','交代你的职责、约束、备选方案、选择依据与真实验证结果。这里的检索示例只用来练思路。')
+}
+function capstone(){
+ return '<h2>07 · 三科实战</h2>'+
+ diagram(['限时作答','归纳错因','回到考点'])+
+ line('综合','标出错答、猜答和用时过长的题。','无提示重做，说明每个干扰项错在哪里。记录错因是概念混淆、计算问题，还是读题遗漏。')+
+ line('案例','逐问核对材料依据、方案与代价。','对照题干补齐遗漏条件，画图题检查方向、边界和标注，再提出验证方法。')+
+ line('论文','按子问题检查论证与项目证据。','逐段检查是否正面回答题目、有无个人决策和真实效果。重写最空泛的一段。')+
+ '<div class="next">'+btn('mode1','按科查漏',null,'link')+btn('step1','从头梳理 →',null,'primary')+'</div>'
+}
+function branches(ids){
+ const groups=subjects.map((title,index)=>{
+  const members=ids.filter(id=>sub(id)===index)
+  if(!members.length)return ''
+  const choices=members.map(id=>btn('pick'+id,short[id],id===pick)).join('')
+  return '<div class="branch"><small>'+title+'</small><div class="chips">'+choices+'</div></div>'
+ }).join('')
+ const marker=stage===8?'∞':num(stage)
+ return '<div class="topics"><div class="topic-title"><small>'+marker+'</small>'+sections[stage-1][0]+'</div><div class="topic-tree">'+groups+'</div></div>'
+}
+function lesson(){
+ const [name,,,desc,flow,q,a]=items[pick],ids=sections[stage-1][2],special=pick===6
+ const next=ids[ids.indexOf(pick)+1]
+
+ const dest=next!=null?'pick'+next:stage===8?'mode1':'step'+(stage+1)
+ const label=next!=null?'下一组 · '+short[next]:stage===8?'按科查漏':'下一步 · '+sections[stage][0]
+ return branches(ids)+
+ '<h2>'+name+'</h2><p class="brief">'+desc+'</p>'+
+ (special?'<div class="kicker footline">检索降级<small>六要素中先看这三项</small></div>':'')+
+ diagram(flow.split('>'),special?['刺激','响应','响应度量']:null)+
+ (special?practice():line('自测',q,a))+
+ '<div class="next">'+btn('sub'+sub(pick),'查看'+subjects[sub(pick)]+'清单',null,'link')+btn(dest,label+' →',null,'primary')+'</div>'
+}
+const symbols=[
+ '<path fill="currentColor" fill-opacity=".12" d="M6 4h36v28H6z"/><rect x="5" y="5" width="38" height="28" rx="4"/><path d="M6 26h36M20 33l-2 8m10-8 2 8M13 41h22M19 12l-5 4 5 4m10-8 5 4-5 4m-4-9-2 10"/>',
+ '<path fill="currentColor" fill-opacity=".14" d="M8 11v25a16 7 0 0 0 32 0V11"/><ellipse cx="24" cy="11" rx="16" ry="7" fill="currentColor" fill-opacity=".17"/><path d="M8 23c0 10 32 10 32 0M15 23l2 .6M15 35l2 .6"/>',
+ '<path fill="currentColor" fill-opacity=".2" d="M24 4 45 15 24 26 3 15Z"/><path d="M12 20 3 25 24 36 45 25l-9-5M12 30l-9 5 21 10 21-10-9-5" fill="currentColor" fill-opacity=".1"/>',
+ '<path d="M5 40h38M9 33V22h6v11M21 33V16h6v17m6 0V9h6v24" fill="currentColor" fill-opacity=".17"/><path d="M5 15l9-8 5 3 9-7M23 3h5v5"/>',
+ '<path d="M24 3c6 5 12 7 18 8 0 19-6 27-18 34C12 38 6 30 6 11c6-1 12-3 18-8Z" fill="currentColor" fill-opacity=".14"/><path d="m16 23 6 6 11-12" stroke-width="3"/>',
+ '<path d="M13 29H10a8 8 0 0 1-1-16 11 11 0 0 1 21-1 9 9 0 0 1 5 17h-1" fill="currentColor" fill-opacity=".14"/><path d="M24 26v14M9 38v-5h30v5"/><rect x="20" y="18" width="8" height="8" rx="2"/><path d="M6 38h6v6H6zm15 0h6v6h-6zm15 0h6v6h-6z" fill="currentColor" fill-opacity=".2"/>',
+ '<path d="M11 42V5m0 3c10-10 17 7 30-1v20c-12 8-20-9-30 1" fill="currentColor" fill-opacity=".16"/><path d="M5 42h14m1-26 4 4 7-7"/>'
+]
+const notes=['软硬件 · 网络','建模 · 数据库','风格 · 分层','评估 · 可靠性','权限 · 防护','云原生 · 服务','综合 · 案例 · 论文']
+// Arrows describe suggested preparation paths. Numbering gives one reading order.
+const links=[[1,3],[2,3],[3,4],[3,5],[4,6],[5,6],[6,7]]
+function map(){
+ const main=symbols.map((icon,i)=>btn('step'+(i+1),
+  '<span class="idx">'+num(i+1)+'</span>'+
+  '<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icon+'</svg>'+
+  '<b>'+sections[i][0]+'</b><small>'+notes[i]+'</small>',null,'stop n'+(i+1))).join('')
+ return '<div class="network" role="group" aria-label="推荐路线。系统基础和工程与数据汇合到架构设计，分为质量与演化、安全设计，再汇合到专项架构，最后三科实战。"><svg class="connectors" aria-hidden="true"></svg>'+main+'</div>'+
+ '<div class="parallel"><b><span aria-hidden="true">∞</span>全程穿插</b>'+btn('pick10','标准与知识产权')+'<i></i>'+btn('pick11','应用数学')+'<i></i>'+btn('pick12','专业英语')+'</div>'
+}
+function connect(){
+ const graph=app.querySelector('.network')
+ if(!graph)return
+ const narrow=matchMedia('(max-width:690px)').matches
+ const area=graph.getBoundingClientRect()
+ const rect=[null,...Array.from(graph.querySelectorAll('.stop'),n=>n.getBoundingClientRect())]
+ // Compute along/across the flow axis so the same connections work on phones.
+ const point=(along,cross)=>narrow?cross+','+along:along+','+cross
+ const center=r=>narrow?r.left-area.left+r.width/2:r.top-area.top+r.height/2
+ const paths=links.map(([from,to])=>{
+  const a=rect[from],b=rect[to]
+  const s=narrow?a.bottom-area.top:a.right-area.left
+  const t=narrow?b.top-area.top:b.left-area.left
+  const sign=Math.sign(center(b)-center(a))
+  const offset=narrow?26:19
+  const u=center(a)+(from===3?sign*offset:0)
+  const v=center(b)-([3,6].includes(to)?sign*offset:0)
+  const mid=(s+t-6)/2
+  const d='M'+point(s,u)+' C'+point(mid,u)+' '+point(mid,v)+' '+point(t-6,v)
+  const tip=[point(t-7,v-3.6),point(t,v),point(t-7,v+3.6)].join(' ')
+  return '<g class="edge" data-from="'+from+'" data-to="'+to+'"><path d="'+d+'"/><circle cx="'+(narrow?u:s)+'" cy="'+(narrow?s:u)+'" r="2.6"/><polygon points="'+tip+'"/></g>'
+ })
+ graph.querySelector('.connectors').innerHTML=paths.join('')
+}
+function emphasize(node){
+ const selected=node?.dataset.go.slice(4)
+ const near=new Set()
+ for(const line of app.querySelectorAll('.edge')){
+  const {from,to}=line.dataset,lit=selected===from||selected===to
+  line.classList.toggle('lit',lit)
+  line.classList.toggle('dim',!!node&&!lit)
+  if(lit){near.add(from);near.add(to)}
+ }
+ for(const stop of app.querySelectorAll('.stop'))stop.classList.toggle('near',near.has(stop.dataset.go.slice(4)))
+}
+for(const event of ['pointerover','focusin'])app.addEventListener(event,e=>emphasize(e.target.closest('.stop')))
+for(const event of ['pointerout','focusout'])app.addEventListener(event,e=>{
+ if(e.target.closest('.stop'))emphasize(e.relatedTarget?.closest?.('.stop'))
+})
+const observer=new ResizeObserver(connect)
+function detail(){
+ const label=['拓扑图','分科清单','教材索引'][originView]
+ const chapter=items[pick][2]
+ const ref=pick===6?'教程 8.1.3、8.2、8.3':chapter==='0'?'大纲专项':sub(pick)===2?'写作方法见第 20 章':'教程第 '+chapter+' 章'
+ const meta=stage===7?'限时训练':subjects[sub(pick)]+' · '+ref
+ return '<div class="back">'+btn('mode'+originView,'← 返回'+label)+'<small>'+meta+'</small></div><section class="panel">'+(stage===7?capstone():lesson())+'</section>'
+}
+function entry(i,title,id,note=''){
+ const label=step(+items[id][1])
+ return btn('pick'+id,'<div class="between"><span><b>'+num(i)+'</b>'+title+'</span><small>'+label+' ↗</small></div>'+(note?'<em>'+note+'</em>':''),null,'item')
+}
+function catalog(){
+ const days=items.map((_,i)=>i).filter(i=>sub(i)===subject)
+ const switcher=subjects.map((name,i)=>btn('sub'+i,name+' '+[13,9,5][i]+'<small>'+['辨概念 · 会计算','读材料 · 画图作答','审题 · 论证决策'][i]+'</small>',i===subject)).join('')
+ return '<div class="switch">'+switcher+'</div><div class="catalog">'+days.map((id,i)=>entry(i+1,items[id][0],id)).join('')+'</div>'
+}
+function book(){
+ return '<p class="hint">按第 2 版教程章节顺序概括主题。点击一章，跳到相关训练示例。</p><div class="catalog">'+books.map(([name,id],i)=>entry(i+1,name,id)).join('')+'</div>'+
+ '<p class="footline hint">另按大纲核对  '+btn('pick13','系统规划')+'、'+btn('pick10','标准化与知识产权')+'、'+btn('pick11','应用数学')+'、'+btn('pick12','专业英语')+'。</p>'
+}
+function render(){
+ const view=mode===3?originView:mode
+ tabs.innerHTML=['<span class="wide">考点</span>拓扑图','分科<span class="wide">清单</span>','教材<span class="wide">索引</span>'].map((name,i)=>btn('mode'+i,name,i===view)).join('')
+ observer.disconnect()
+ app.innerHTML=[map,catalog,book,detail][mode]()
+ if(mode===0){connect();observer.observe(app.querySelector('.network'))}
+}
+function go(key){
+ const n=Number(key.match(/\d+/)[0])
+ if(key.startsWith('mode'))mode=n
+ if(key.startsWith('sub')){subject=n;mode=1}
+ if(key.startsWith('step')||key.startsWith('pick')){
+  if(mode!==3){originView=mode;lastKey=key}
+  mode=3
+  if(key.startsWith('step')){stage=n;pick=sections[n-1][2][0]??6}
+  else{pick=n;stage=+items[n][1]}
+ }
+ render()
+ if(tabs.getBoundingClientRect().top<0) tabs.scrollIntoView({block:'start'})
+}
+document.getElementById('info').onclick=function(){
+ const el=document.getElementById('sources')
+ el.hidden=!el.hidden
+ this.setAttribute('aria-expanded',String(!el.hidden))
+}
+document.addEventListener('click',e=>{
+ const b=e.target.closest('[data-go]')
+ if(!b)return
+ const returning=b.closest('.back')
+ go(b.dataset.go)
+ if(e.detail===0){
+  const focus=returning?app.querySelector('[data-go="'+lastKey+'"]'):app.querySelector('.chips [aria-pressed=true], .back button, .switch [aria-pressed=true], button')
+  if(focus)focus.focus({preventScroll:true})
+ }
+})
+render()
+</script></body>
+</html>

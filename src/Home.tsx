@@ -18,6 +18,7 @@ import {
 import { useSite, go, browse, Panel, LinkButton, practice } from './context'
 import { subjects, format, weekday, weeks, difference, shift, schedule } from './study'
 import type { Task } from './study'
+import { SYLLABUS_ITEMS } from './syllabus'
 
 export function Tasks({ list }: { list: Task[] }) {
   const { run, open } = useSite()
@@ -260,6 +261,19 @@ export function Home() {
           >
             {action}
             <ArrowRight size={18} />
+          </button>
+          <button
+            className="hero-map-link"
+            onClick={() =>
+              state.lastMapItem !== undefined && SYLLABUS_ITEMS[state.lastMapItem]
+                ? go('map?item=' + state.lastMapItem)
+                : go('map')
+            }
+          >
+            {state.lastMapItem !== undefined && SYLLABUS_ITEMS[state.lastMapItem]
+              ? '继续看 · ' + SYLLABUS_ITEMS[state.lastMapItem].short
+              : '先看考试内容'}
+            <ChevronRight size={15} />
           </button>
           <span>
             <Clock3 size={16} />

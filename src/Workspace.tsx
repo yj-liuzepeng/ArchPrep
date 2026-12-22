@@ -16,6 +16,7 @@ import {
 } from 'lucide-react'
 import { useSite, Article, Back, go, Panel, asset } from './context'
 import { type Question, type Session, record, percent, isScored, settle } from './study'
+import { itemsForQuestion } from './syllabus'
 import { Label } from './Library'
 
 function QuestionText({ text }: { text: string }) {
@@ -62,6 +63,17 @@ function Reference({ q, answer }: { q: Question; answer: string }) {
             <BookOpen size={15} /> K{q.card} · 关联知识
           </button>
         )}
+        {itemsForQuestion(q)
+          .slice(0, 2)
+          .map((it) => (
+            <button
+              className="link"
+              key={it.id}
+              onClick={() => go('map?item=' + it.index)}
+            >
+              考点地图 · {it.short}
+            </button>
+          ))}
         {q.refs.map((r) => {
           const label = `${r.file.split('/').pop()?.split('-试卷')[0].replace('.pdf', '')} p.${r.page}`
           return files.length ? (

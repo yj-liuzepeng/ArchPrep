@@ -44,6 +44,7 @@ import {
 } from './study'
 import { Tasks, Metrics } from './Home'
 import { SearchBox, filterBy, Row, Paged } from './Library'
+import { SYLLABUS_ITEMS, itemsForCard } from './syllabus'
 
 function PlanEditor() {
   const { state, setState, today, questions, open } = useSite()
@@ -137,12 +138,13 @@ function PlanEditor() {
   )
 }
 export function PlanPage() {
-  const { state, questions, today, tasks, stats, open } = useSite()
+  const { state, setState, questions, today, tasks, stats, open } = useSite()
   const p = state.plan
   const { phase, ranges } = schedule(p, today)
   const days = Math.max(0, difference(p.target, today))
   const [week, set] = useState(0)
   const base = shift(today, week * 7)
+  const planned = (state.plannedItems || []).filter((x) => SYLLABUS_ITEMS[x.itemId])
   return (
     <>
       <Heading
@@ -171,6 +173,48 @@ export function PlanPage() {
       <div className="plan-grid">
         <div className="stack">
           {p.week.includes(weekday(today)) && <Tasks list={tasks} />}
+          {planned.length > 0 && (
+            <Panel
+              title={
+                <>
+                  已加入的考点
+                  <span className="badge">{planned.length}</span>
+                </>
+              }
+              action={<LinkButton onClick={() => go('map')}>考试内容</LinkButton>}
+            >
+              {planned.map((entry) => {
+                const it = SYLLABUS_ITEMS[entry.itemId]
+                return (
+                  <div className="listrow" key={it.id}>
+                    <span className="badge">{it.subject}</span>
+                    <div>
+                      <strong>{it.name}</strong>
+                      <p>
+                        预计安排：{entry.targetDate} · {it.bookRef}
+                      </p>
+                    </div>
+                    <div className="actions">
+                      <button className="link" onClick={() => go('map?item=' + it.index)}>
+                        查看考点
+                      </button>
+                      <button
+                        className="link"
+                        onClick={() =>
+                          setState((s) => ({
+                            ...s,
+                            plannedItems: (s.plannedItems || []).filter((x) => x.itemId !== it.index),
+                          }))
+                        }
+                      >
+                        移除
+                      </button>
+                    </div>
+                  </div>
+                )
+              })}
+            </Panel>
+          )}
           <Panel
             title="每日安排"
             action={
@@ -662,19 +706,37 @@ export function Dialogs({ d }: { d: DialogState }) {
   if (d.kind === 'card') {
     const c = cards.find((c) => c.id === d.id)!
     const q = questions.find((q) => q.card === c.id)
+    const linkedItems = itemsForCard(c.id).slice(0, 3)
     return (
       <Modal title={'K' + c.id + ' · ' + c.title} wide>
-        {q && (
-          <button
-            className="outline"
-            onClick={() => {
-              open(null)
-              browse({ topic: q.topic })
-            }}
-          >
-            练习本专题
-            <ArrowUpRight />
-          </button>
+        {(q || linkedItems.length > 0) && (
+          <div className="actions em-card-modal-bar">
+            {q && (
+              <button
+                className="outline"
+                onClick={() => {
+                  open(null)
+                  browse({ topic: q.topic })
+                }}
+              >
+                练习本专题
+                <ArrowUpRight />
+              </button>
+            )}
+            {linkedItems.map((it) => (
+              <button
+                key={it.id}
+                className="outline"
+                onClick={() => {
+                  open(null)
+                  go('map?item=' + it.index)
+                }}
+              >
+                考点地图 · {it.short}
+                <ArrowUpRight size={14} />
+              </button>
+            ))}
+          </div>
         )}
         <Article text={c.body} />
         {d.id < 38 && (

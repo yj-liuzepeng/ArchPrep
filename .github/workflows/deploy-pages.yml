@@ -33,8 +33,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run exam-info unit tests
-        run: node --test tests/exam-info.test.mjs
+      - name: Run offline unit tests
+        run: node --experimental-strip-types --test tests/exam-info.test.mjs tests/syllabus.test.mjs
 
       - name: Build static site and sync official exam info
         env:

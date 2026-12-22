@@ -19,11 +19,13 @@ import { Library, QuestionBank, Review, Mocks } from './Library'
 import { PlanPage, Dialogs } from './Dialogs'
 import { Workspace } from './Workspace'
 import { ExamInfo } from './ExamInfo'
+import { ExamMap } from './ExamMap'
 import './style.css'
 
 type Snapshot = { state?: Study; config: Config; version: number }
 const links = [
   ['home', '学习首页'],
+  ['map', '考试内容'],
   ['bank', '题库练习'],
   ['mocks', '模拟考试'],
   ['review', '错题本'],
@@ -249,6 +251,8 @@ function App({ bank, snapshot }: { bank: Bank; snapshot: Snapshot }) {
       <main className="shell">
         {page === 'study' && activeSession ? (
           <Workspace key={key} session={activeSession} />
+        ) : page === 'map' ? (
+          <ExamMap key={hash} params={new URLSearchParams(query)} />
         ) : page === 'bank' ? (
           <QuestionBank key={hash} params={new URLSearchParams(query)} />
         ) : page === 'mocks' ? (

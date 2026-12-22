@@ -14,7 +14,7 @@ import {
   ShieldCheck,
   SlidersHorizontal,
 } from 'lucide-react'
-import { Heading, Panel, request, STATIC_MODE, useSite } from './context'
+import { Heading, Panel, go, request, STATIC_MODE, useSite } from './context'
 import { difference } from './study'
 import { SearchBox, Tabs } from './Library'
 
@@ -565,7 +565,7 @@ export function ExamInfo() {
 
               <Panel title="三科机考科目、连考时长与交卷规则">
                 <div className="info-subjects-grid">
-                  {data.guide.subjects.map((sub) => (
+                  {data.guide.subjects.map((sub, idx) => (
                     <div className="info-subject-card" key={sub.name}>
                       <div className="between">
                         <h3>{sub.name}</h3>
@@ -574,6 +574,14 @@ export function ExamInfo() {
                       <p className="info-subject-type">{sub.type}</p>
                       <div className="info-subject-duration">时长：{sub.duration}</div>
                       <p>{sub.rule}</p>
+                      <button
+                        type="button"
+                        className="link info-subject-go"
+                        onClick={() => go('map?view=catalog&subject=' + idx)}
+                      >
+                        查看分科考点清单
+                        <ArrowUpRight size={14} />
+                      </button>
                     </div>
                   ))}
                 </div>

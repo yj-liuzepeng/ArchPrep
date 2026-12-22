@@ -12,8 +12,9 @@ import {
   Timer,
   BookMarked,
 } from 'lucide-react'
-import { useSite, browse, Heading, Panel, practice, asset } from './context'
+import { useSite, browse, go, Heading, Panel, practice, asset } from './context'
 import { type Question, subjects, sourceNames, format, unique, titleFor } from './study'
+import { itemsForQuestion } from './syllabus'
 
 export function SearchBox({
   value,
@@ -120,7 +121,15 @@ export function Label({ q }: { q: Question }) {
     </>
   )
 }
-export function Row({ q, detail }: { q: Question; detail?: ReactNode }) {
+export function Row({
+  q,
+  detail,
+  extra,
+}: {
+  q: Question
+  detail?: ReactNode
+  extra?: ReactNode
+}) {
   const { state, toggle, start, stats } = useSite()
   const fav = state.favorites.includes(q.id)
   return (
@@ -134,6 +143,7 @@ export function Row({ q, detail }: { q: Question; detail?: ReactNode }) {
         </div>
         <strong>{titleFor(q)}</strong>
       </button>
+      {extra}
       <button
         className={'icon star' + (fav ? ' picked' : '')}
         aria-label={fav ? '取消收藏' : '收藏'}
@@ -410,15 +420,30 @@ export function Review() {
         <Paged
           key={tab}
           items={ids}
-          row={(id) => (
-            <div key={id}>
-              <Row
-                q={map.get(id)!}
-                detail={stats.latest.get(id)?.due && <span>复习日 {stats.latest.get(id)?.due}</span>}
-              />
-              {tab === '我的笔记' && <div className="smallbox pre">{state.notes[id]}</div>}
-            </div>
-          )}
+          row={(id) => {
+            const q = map.get(id)!
+            const linked = itemsForQuestion(q)[0]
+            return (
+              <div key={id}>
+                <Row
+                  q={q}
+                  detail={stats.latest.get(id)?.due && <span>复习日 {stats.latest.get(id)?.due}</span>}
+                  extra={
+                    linked && (
+                      <button
+                        className="link em-row-jump"
+                        title={'回到考点：' + linked.name}
+                        onClick={() => go('map?item=' + linked.index)}
+                      >
+                        回考点
+                      </button>
+                    )
+                  }
+                />
+                {tab === '我的笔记' && <div className="smallbox pre">{state.notes[id]}</div>}
+              </div>
+            )
+          }}
           empty={
             <>
               <BookMarked size={34} />

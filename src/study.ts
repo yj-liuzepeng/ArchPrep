@@ -59,6 +59,11 @@ export type Plan = {
   writing: string
   week: number[]
 }
+export type PlannedItem = {
+  itemId: number
+  addedAt: number
+  targetDate: string
+}
 export type Study = {
   plan: Plan
   history: Attempt[]
@@ -69,6 +74,8 @@ export type Study = {
   name: string
   region?: string
   examChecks?: string[]
+  lastMapItem?: number
+  plannedItems?: PlannedItem[]
 }
 export type Config = { provider: string; model?: string; longModel?: string; url?: string }
 export const day = (when: Date | number = new Date()) => {
